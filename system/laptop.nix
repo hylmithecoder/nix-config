@@ -8,7 +8,7 @@ in
 {
   assertions = [{
     assertion = lib.versionAtLeast config.programs.hyprland.package.version "0.55";
-    message = "Dotfiles di laptop-home memakai config Hyprland berbasis Lua; butuh Hyprland 0.55+ (naikkan channel NixOS).";
+    message = "Dotfiles di nix-config memakai config Hyprland berbasis Lua; butuh Hyprland 0.55+ (naikkan channel NixOS).";
   }];
 
   nixpkgs.config.allowUnfree = mkDefault true;
