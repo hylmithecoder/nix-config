@@ -1,0 +1,102 @@
+diff -ru a/ii/modules/ii/bar/BatteryPopup.qml b/ii/modules/ii/bar/BatteryPopup.qml
+--- a/ii/modules/ii/bar/BatteryPopup.qml	2026-12-25 00:24:57.810874198 +0700
++++ b/ii/modules/ii/bar/BatteryPopup.qml	2026-12-25 00:24:57.842571261 +0700
+@@ -66,7 +66,14 @@
+         StyledPopupValueRow {
+             icon: "heart_check"
+             label: Translation.tr("Health:")
+-            value: `${(Battery.health).toFixed(1)}%`
++            value: `${(LaptopHealth.batteryHealth ?? Battery.health).toFixed(1)}%`
++        }
++
++        StyledPopupValueRow {
++            visible: LaptopHealth.batteryCycles > 0
++            icon: "cycle"
++            label: "Siklus:"
++            value: `${Math.round(LaptopHealth.batteryCycles ?? 0)}`
+         }
+     }
+ }
+diff -ru a/ii/modules/ii/bar/ResourcesPopup.qml b/ii/modules/ii/bar/ResourcesPopup.qml
+--- a/ii/modules/ii/bar/ResourcesPopup.qml	2026-12-25 00:24:57.805137851 +0700
++++ b/ii/modules/ii/bar/ResourcesPopup.qml	2026-12-25 00:24:57.842410473 +0700
+@@ -90,5 +90,43 @@
+                 }
+             }
+         }
++
++        Column {
++            visible: LaptopHealth.available
++            anchors.top: parent.top
++            spacing: 8
++
++            StyledPopupHeaderRow {
++                icon: "device_thermostat"
++                label: "Suhu"
++            }
++            Column {
++                spacing: 4
++                StyledPopupValueRow {
++                    visible: LaptopHealth.cpu !== null
++                    icon: "planner_review"
++                    label: "CPU:"
++                    value: LaptopHealth.formatTemperature(LaptopHealth.cpu)
++                }
++                StyledPopupValueRow {
++                    visible: LaptopHealth.gpu !== null
++                    icon: "developer_board"
++                    label: "GPU:"
++                    value: LaptopHealth.formatTemperature(LaptopHealth.gpu)
++                }
++                StyledPopupValueRow {
++                    visible: LaptopHealth.ssd !== null
++                    icon: "hard_drive"
++                    label: "SSD:"
++                    value: LaptopHealth.formatTemperature(LaptopHealth.ssd)
++                }
++                StyledPopupValueRow {
++                    visible: LaptopHealth.wifi !== null
++                    icon: "wifi"
++                    label: "Wi-Fi:"
++                    value: LaptopHealth.formatTemperature(LaptopHealth.wifi)
++                }
++            }
++        }
+     }
+ }
+diff -ru a/ii/modules/ii/bar/Resources.qml b/ii/modules/ii/bar/Resources.qml
+--- a/ii/modules/ii/bar/Resources.qml	2026-12-25 00:24:57.799553006 +0700
++++ b/ii/modules/ii/bar/Resources.qml	2026-12-25 00:24:57.841993628 +0700
+@@ -45,6 +45,14 @@
+             warningThreshold: Config.options.bar.resources.cpuWarningThreshold
+         }
+ 
++        Resource {
++            iconName: "device_thermostat"
++            percentage: LaptopHealth.barTemperature / 100
++            shown: LaptopHealth.available
++            Layout.leftMargin: shown ? 6 : 0
++            warning: LaptopHealth.level > 0
++        }
++
+     }
+ 
+     ResourcesPopup {
+diff -ru a/ii/modules/ii/verticalBar/Resources.qml b/ii/modules/ii/verticalBar/Resources.qml
+--- a/ii/modules/ii/verticalBar/Resources.qml	2026-12-25 00:24:57.816587041 +0700
++++ b/ii/modules/ii/verticalBar/Resources.qml	2026-12-25 00:24:57.842241018 +0700
+@@ -37,6 +37,14 @@
+             warningThreshold: Config.options.bar.resources.cpuWarningThreshold
+         }
+ 
++        Resource {
++            Layout.alignment: Qt.AlignHCenter
++            visible: LaptopHealth.available
++            iconName: "device_thermostat"
++            percentage: LaptopHealth.barTemperature / 100
++            warning: LaptopHealth.level > 0
++        }
++
+     }
+ 
+     Bar.ResourcesPopup {

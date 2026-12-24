@@ -126,7 +126,10 @@ in
       # Symlink other hyprland LUA files and directories
       "hypr/hyprland/colors.lua".source = "${dotfilesSource}/dots/.config/hypr/hyprland/colors.lua";
       "hypr/hyprland/execs.lua".source = "${dotfilesSource}/dots/.config/hypr/hyprland/execs.lua";
-      "hypr/hyprland/general.lua".source = "${dotfilesSource}/dots/.config/hypr/hyprland/general.lua";
+      # Hyprland membatasi render_power ke 1-4, upstream memakai 10
+      "hypr/hyprland/general.lua".text = builtins.replaceStrings
+        [ "render_power = 10" ] [ "render_power = 4" ]
+        (builtins.readFile "${dotfilesSource}/dots/.config/hypr/hyprland/general.lua");
       "hypr/hyprland/keybinds.lua".source = "${dotfilesSource}/dots/.config/hypr/hyprland/keybinds.lua";
       "hypr/hyprland/rules.lua".source = "${dotfilesSource}/dots/.config/hypr/hyprland/rules.lua";
       "hypr/hyprland/variables.lua".source = "${dotfilesSource}/dots/.config/hypr/hyprland/variables.lua";
@@ -175,7 +178,24 @@ in
         find $out -name "*.py" -print0 | xargs -0 sed -i 's|^#!.*ILLOGICAL_IMPULSE_VIRTUAL_ENV.*|#!/usr/bin/env python3|'
         
         # Suppress permission errors when writing to /dev/pts in applycolor.sh
-        sed -i 's|/dev/pts/\*|/dev/pts/* 2>/dev/null|' $out/ii/scripts/colors/applycolor.sh
+        sed -i 's|} & disown|} 2>/dev/null \& disown|' $out/ii/scripts/colors/applycolor.sh
+        echo 'if command -v herdr-theme >/dev/null; then herdr-theme; fi' >> $out/ii/scripts/colors/applycolor.sh
+        # IFS di skrip ini newline, jadi beberapa PID kitty terbaca sebagai satu argumen
+        sed -i "s/kill -SIGUSR1 \$(pidof kitty)/pidof kitty | xargs kill -SIGUSR1/" $out/ii/scripts/colors/applycolor.sh
+        # Template di nix store read-only; tanpa ini salinannya tidak bisa ditimpa lagi
+        sed -i 's/^  cp "/  cp --no-preserve=mode --remove-destination "/' $out/ii/scripts/colors/applycolor.sh
+        bash -n $out/ii/scripts/colors/applycolor.sh
+
+        # materialyoucolor 3.x mengganti nama atribut ini
+        sed -i 's/primary_paletteKeyColor/primaryPaletteKeyColor/' $out/ii/scripts/colors/generate_colors_material.py
+
+        # savePath yang kosong terbaca "null", jadi rekaman masuk ke ~/null
+        sed -i 's|^JSON_PATH=.*|JSON_PATH=".screenRecord.savePath // empty"|' $out/ii/scripts/videos/record.sh
+
+        # Suhu dan kesehatan baterai di bar
+        patch -d $out -p1 < ${../quickshell/laptop-health.patch}
+        substitute ${../quickshell/LaptopHealth.qml} $out/ii/services/LaptopHealth.qml \
+          --replace-fail '@laptopHealth@' '${lib.getExe customPkgs.laptop-health}'
 
         patchShebangs $out
       '';
