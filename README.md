@@ -63,6 +63,7 @@ File baru harus di-`git add` dulu supaya terlihat oleh flake.
 | File | Isi |
 | --- | --- |
 | `home/hyprland.nix` | Hyprland, cursor, file manager, fish |
+| `home/herdr.nix` | Herdr dan temanya (warna ikut wallpaper) |
 | `home/zed.nix` | Zed: extension dan settings |
 | `home/apps.nix` | Discord Phoenix, Steam, OnlyOffice, Chrome, OBS, aplikasi default |
 | `home/dev.nix` | Git, bahasa pemrograman, tools terminal |

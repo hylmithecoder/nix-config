@@ -1,8 +1,6 @@
-{ pkgs, inputs, ... }:
+{ pkgs, ... }:
 
 let
-  system = pkgs.stdenv.hostPlatform.system;
-
   browser = "google-chrome.desktop";
   office = "onlyoffice-desktopeditors.desktop";
   editor = "dev.zed.Zed.desktop";
@@ -26,20 +24,7 @@ in
     unzip
     zip
     unrar
-
-    inputs.antigravity-nix.packages.${system}.default
-    inputs.herdr.packages.${system}.default
   ];
-
-  xdg.desktopEntries.herdr = {
-    name = "Herdr";
-    genericName = "AI Agent Terminal Workspace";
-    comment = "Terminal workspace manager for AI coding agents";
-    exec = "kitty -e herdr";
-    icon = "utilities-terminal";
-    terminal = false;
-    categories = [ "Development" "Utility" "TerminalEmulator" ];
-  };
 
   programs.obs-studio = {
     enable = true;

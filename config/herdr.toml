@@ -1,0 +1,27 @@
+# Dasar config herdr. herdr-theme menyalin file ini ke ~/.config/herdr/config.toml
+# lalu menambahkan [theme] dari warna wallpaper, jadi ubah di sini, bukan di sana.
+onboarding = false
+
+[terminal]
+default_shell = "fish"
+
+[update]
+version_check = false # versinya diatur lewat flake
+
+[ui]
+sidebar_width = 28
+status_indicators = "symbols"
+pane_borders = "auto"
+pane_gaps = true
+tab_bar_right = [
+  { type = "zoom" },
+  { type = "datetime", format = "%H:%M" },
+]
+tab_bar_right_separator = "  "
+window_title = "herdr · {workspace}"
+
+[ui.sidebar.agents]
+row_gap = 1
+
+[ui.sidebar.spaces]
+row_gap = 1

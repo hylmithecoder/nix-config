@@ -31,10 +31,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    antigravity-nix = {
-      url = "github:hylmithecoder/antigravity-flake";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     herdr.url = "github:herdrdev/herdr/v0.9.5";
   };
 

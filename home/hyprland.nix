@@ -20,6 +20,13 @@
   xdg.configFile."hypr/custom/keybinds.lua" = lib.mkForce {
     text = ''
       hl.bind("CTRL+SUPER+ALT+Slash", hl.dsp.exec_cmd("xdg-open ~/.config/hypr/custom/keybinds.lua"), {description = "Edit user keybinds"} )
+
+      -- Super+Return membuka herdr; Super+T tetap kitty biasa
+      hl.unbind("SUPER + Return")
+      hl.bind("SUPER + Return", hl.dsp.exec_cmd("kitty --class herdr -o window_margin_width=6 -e herdr"), {description = "App: Herdr"} )
+
+      hl.unbind("SUPER + C")
+      hl.bind("SUPER + C", hl.dsp.exec_cmd("zeditor"), {description = "App: Zed"} )
     '';
   };
 
