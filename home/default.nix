@@ -4,6 +4,7 @@
   imports = [
     ./hyprland.nix
     ./herdr.nix
+    ./gtk.nix
     ./zed.nix
     ./apps.nix
     ./dev.nix

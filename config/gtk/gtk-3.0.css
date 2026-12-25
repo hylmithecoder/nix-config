@@ -1,0 +1,22 @@
+
+/* ---- Tambahan dari flakes/nix-config (config/gtk/gtk-3.0.css) ---- */
+menu,
+.menu,
+.context-menu {
+  border-radius: 14px;
+}
+
+headerbar button,
+.sidebar row,
+placessidebar row {
+  border-radius: 999px;
+}
+
+scrollbar slider {
+  background: alpha(@accent_color, 0.45);
+  border-radius: 999px;
+}
+
+scrollbar slider:hover {
+  background: @accent_color;
+}

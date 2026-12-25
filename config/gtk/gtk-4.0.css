@@ -1,0 +1,83 @@
+
+/* ---- Tambahan dari flakes/nix-config (config/gtk/gtk-4.0.css) ---- */
+
+/* Isi folder jadi kartu yang mengambang di atas jendela */
+.nautilus-list-view,
+.nautilus-grid-view {
+  background: @card_bg_color;
+  border-radius: 20px;
+  margin: 0 10px 10px 4px;
+}
+
+.nautilus-grid-view gridview {
+  background: transparent;
+  padding: 14px;
+}
+
+.nautilus-grid-view gridview > child {
+  border-radius: 18px;
+  padding: 8px 4px;
+  transition: background 160ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.nautilus-grid-view gridview > child:hover {
+  background: @accent_hover_color;
+}
+
+.nautilus-grid-view gridview > child:selected {
+  background: alpha(@accent_color, 0.24);
+  color: @card_fg_color;
+}
+
+.nautilus-list-view listview > row,
+.nautilus-list-view columnview row {
+  border-radius: 12px;
+}
+
+/* Baris sidebar */
+.navigation-sidebar row {
+  margin-bottom: 2px;
+  transition: background 160ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.navigation-sidebar row:selected {
+  background: alpha(@accent_color, 0.22);
+}
+
+.navigation-sidebar row:selected * {
+  color: @sidebar_fg_color;
+}
+
+.navigation-sidebar row:selected image {
+  color: @accent_color;
+}
+
+/* Menu dan popup */
+popover > contents {
+  border-radius: 18px;
+  padding: 6px;
+}
+
+popover modelbutton {
+  border-radius: 12px;
+  min-height: 30px;
+}
+
+popover modelbutton:hover {
+  background: @accent_vibrant_hover_color;
+}
+
+/* Scrollbar tipis */
+scrollbar slider {
+  background: alpha(@accent_color, 0.45);
+  border-radius: 999px;
+}
+
+scrollbar slider:hover {
+  background: @accent_color;
+}
+
+windowcontrols button.close:hover image {
+  background: @destructive_bg_color;
+  color: @destructive_fg_color;
+}

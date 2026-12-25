@@ -160,7 +160,12 @@ in
       "kitty".source = "${dotfilesSource}/dots/.config/kitty";
       "konsolerc".source = "${dotfilesSource}/dots/.config/konsolerc";
       "Kvantum".source = "${dotfilesSource}/dots/.config/Kvantum";
-      "matugen".source = "${dotfilesSource}/dots/.config/matugen";
+      "matugen".source = pkgs.runCommand "matugen-patched" { } ''
+        cp -r ${dotfilesSource}/dots/.config/matugen $out
+        chmod -R +w $out
+        cat ${../../../config/gtk/gtk-4.0.css} >> $out/templates/gtk-4.0/gtk.css
+        cat ${../../../config/gtk/gtk-3.0.css} >> $out/templates/gtk-3.0/gtk.css
+      '';
       "mpv".source = "${dotfilesSource}/dots/.config/mpv";
       
       # Patch QuickShell scripts to fix shebangs (e.g., #!/bin/bash -> #!/nix/store/.../bash)
@@ -180,6 +185,7 @@ in
         # Suppress permission errors when writing to /dev/pts in applycolor.sh
         sed -i 's|} & disown|} 2>/dev/null \& disown|' $out/ii/scripts/colors/applycolor.sh
         echo 'if command -v herdr-theme >/dev/null; then herdr-theme; fi' >> $out/ii/scripts/colors/applycolor.sh
+        echo 'if command -v folder-theme >/dev/null; then folder-theme; fi' >> $out/ii/scripts/colors/applycolor.sh
         # IFS di skrip ini newline, jadi beberapa PID kitty terbaca sebagai satu argumen
         sed -i "s/kill -SIGUSR1 \$(pidof kitty)/pidof kitty | xargs kill -SIGUSR1/" $out/ii/scripts/colors/applycolor.sh
         # Template di nix store read-only; tanpa ini salinannya tidak bisa ditimpa lagi
