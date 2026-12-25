@@ -6,6 +6,9 @@
     # Beeper menolak versi lama, jadi dipisah supaya bisa di-update sendiri:
     #   nix flake update nixpkgs-beeper
     nixpkgs-beeper.url = "github:NixOS/nixpkgs/nixos-unstable";
+    # Chrome juga dipisah supaya cepat dapat versi stable terbaru:
+    #   nix flake update nixpkgs-chrome
+    nixpkgs-chrome.url = "github:NixOS/nixpkgs/nixos-unstable";
 
     home-manager = {
       url = "github:nix-community/home-manager";
