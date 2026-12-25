@@ -19,7 +19,7 @@ stdenv.mkDerivation {
   '';
 
   meta = {
-    description = "Temperature and battery health monitor for the Quickshell bar";
+    description = "Temperature, battery health, and free storage monitor for the Quickshell bar";
     platforms = lib.platforms.linux;
     mainProgram = "laptop-health";
   };

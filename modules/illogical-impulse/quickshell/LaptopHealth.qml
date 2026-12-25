@@ -6,7 +6,7 @@ import Quickshell
 import Quickshell.Io
 
 /**
- * Suhu dan kondisi baterai dari program C++ laptop-health.
+ * Suhu, kondisi baterai, dan sisa storage dari program C++ laptop-health.
  * level: 0 normal, 1 panas (ikon bar merah), 2 kritis (ditambah notifikasi).
  */
 Singleton {
@@ -17,6 +17,9 @@ Singleton {
     property var wifi: null
     property var batteryHealth: null
     property var batteryCycles: null
+    property var storageFree: null
+    property var storageTotal: null
+    property bool storageLow: false
     property int level: 0
     property string source: ""
 
@@ -26,6 +29,12 @@ Singleton {
 
     readonly property int notifyCooldown: 5 * 60 * 1000
     property double lastNotified: 0
+
+    readonly property real storageUsedPercentage: storageTotal > 0 ? 1 - storageFree / storageTotal : 0
+
+    function formatStorage(value) {
+        return value === null ? "--" : `${value.toFixed(1)} GB`;
+    }
 
     function formatTemperature(value) {
         return value === null ? "--" : `${Math.round(value)}°C`;
@@ -45,6 +54,9 @@ Singleton {
         wifi = data.wifi;
         batteryHealth = data.batteryHealth;
         batteryCycles = data.batteryCycles;
+        storageFree = data.storageFree;
+        storageTotal = data.storageTotal;
+        storageLow = data.storageLow;
         source = data.source;
         level = data.level;
     }
@@ -62,6 +74,21 @@ Singleton {
         ]);
     }
 
+    // Langsung saat turun di bawah batas, lalu diingatkan lagi selama masih penuh.
+    Timer {
+        interval: 30 * 60 * 1000
+        running: root.storageLow
+        repeat: true
+        triggeredOnStart: true
+        onTriggered: Quickshell.execDetached([
+            "notify-send",
+            `Storage hampir penuh: sisa ${root.formatStorage(root.storageFree)}`,
+            "Kosongkan Trash atau Downloads, atau jalankan: nix-collect-garbage -d",
+            "-u", "critical",
+            "-a", "Shell",
+        ])
+    }
+
     Process {
         id: monitor
         command: ["@laptopHealth@", "--interval", "2"]
@@ -71,6 +98,7 @@ Singleton {
         }
         onExited: {
             root.cpu = null;
+            root.storageLow = false;
             root.level = 0;
             restartTimer.start();
         }

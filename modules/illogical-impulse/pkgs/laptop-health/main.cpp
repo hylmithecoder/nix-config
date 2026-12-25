@@ -1,7 +1,8 @@
-// laptop-health: baca suhu dan kondisi baterai dari sysfs, lalu tulis satu
-// baris JSON per interval ke stdout. Dibaca oleh services/LaptopHealth.qml.
+// laptop-health: baca suhu dan kondisi baterai dari sysfs serta sisa storage,
+// lalu tulis satu baris JSON per interval ke stdout. Dibaca oleh
+// services/LaptopHealth.qml.
 //
-//   laptop-health [--interval DETIK] [--once]
+//   laptop-health [--interval DETIK] [--storage-min GB] [--once]
 
 #include <algorithm>
 #include <chrono>
@@ -15,6 +16,8 @@
 #include <string>
 #include <thread>
 #include <vector>
+
+#include <sys/statvfs.h>
 
 namespace fs = std::filesystem;
 using Clock = std::chrono::steady_clock;
@@ -152,6 +155,47 @@ Battery readBattery() {
     return {};
 }
 
+// Sisa ruang di partisi tempat $HOME, dalam satuan 1024^3 seperti lsblk
+// dan angka RAM di popup yang sama.
+class Storage {
+public:
+    explicit Storage(double minimum) : minimum_(minimum) {
+        const char* home = std::getenv("HOME");
+        path_ = home && *home ? home : "/";
+    }
+
+    void update() {
+        struct statvfs info {};
+        if (statvfs(path_.c_str(), &info) != 0) {
+            free_.reset();
+            total_.reset();
+            low_ = false;
+            return;
+        }
+        // f_bavail, bukan f_bfree: tidak menghitung jatah khusus root.
+        const double block = static_cast<double>(info.f_frsize);
+        free_ = static_cast<double>(info.f_bavail) * block / kGiB;
+        total_ = static_cast<double>(info.f_blocks) * block / kGiB;
+        if (*free_ < minimum_) low_ = true;
+        else if (*free_ >= minimum_ + kHysteresis) low_ = false;
+    }
+
+    std::optional<double> free() const { return free_; }
+    std::optional<double> total() const { return total_; }
+    bool low() const { return low_; }
+
+private:
+    // Supaya peringatan tidak kedip saat sisanya naik turun di sekitar batas.
+    static constexpr double kHysteresis = 0.5;
+    static constexpr double kGiB = 1024.0 * 1024.0 * 1024.0;
+
+    std::string path_;
+    double minimum_;
+    std::optional<double> free_;
+    std::optional<double> total_;
+    bool low_ = false;
+};
+
 std::string number(std::optional<double> value) {
     if (!value) return "null";
     std::ostringstream out;
@@ -163,6 +207,7 @@ std::string number(std::optional<double> value) {
 
 int main(int argc, char** argv) {
     int interval = 2;
+    double storageMin = 5;
     bool once = false;
     for (int i = 1; i < argc; ++i) {
         const std::string arg = argv[i];
@@ -170,8 +215,10 @@ int main(int argc, char** argv) {
             once = true;
         } else if (arg == "--interval" && i + 1 < argc) {
             interval = std::clamp(std::atoi(argv[++i]), 1, 60);
+        } else if (arg == "--storage-min" && i + 1 < argc) {
+            storageMin = std::max(std::atof(argv[++i]), 0.0);
         } else {
-            std::cerr << "usage: laptop-health [--interval SECONDS] [--once]\n";
+            std::cerr << "usage: laptop-health [--interval SECONDS] [--storage-min GB] [--once]\n";
             return 2;
         }
     }
@@ -183,6 +230,8 @@ int main(int argc, char** argv) {
         {"gpu", {"amdgpu"}},
         {"wifi", {"ath11k_hwmon", "iwlwifi_1"}},
     };
+
+    Storage storage(storageMin);
 
     while (true) {
         const auto now = Clock::now();
@@ -196,6 +245,10 @@ int main(int argc, char** argv) {
                 hottest = &sensor;
         }
         const Battery battery = readBattery();
+        storage.update();
+        out << "\"storageFree\":" << number(storage.free())
+            << ",\"storageTotal\":" << number(storage.total())
+            << ",\"storageLow\":" << (storage.low() ? "true" : "false") << ',';
         out << "\"batteryHealth\":" << number(battery.health)
             << ",\"batteryCycles\":" << number(battery.cycles)
             << ",\"level\":" << (hottest ? hottest->level() : Normal)
