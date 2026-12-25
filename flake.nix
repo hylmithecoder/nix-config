@@ -45,6 +45,7 @@
       pkgs = import nixpkgs {
         inherit system;
         config.allowUnfree = true;
+        config.android_sdk.accept_license = true; # untuk SDK/NDK di home/dev.nix
         overlays = [
           inputs.discord-phoenix.overlays.default
           (import ./overlay.nix { inherit inputs system; })

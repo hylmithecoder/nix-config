@@ -1,6 +1,40 @@
-{ pkgs, ... }:
+{ config, lib, pkgs, ... }:
 
+let
+  # Versi dikunci oleh nixpkgs. SDK-nya read-only, jadi tambah versi platform,
+  # build-tools, atau NDK di sini, bukan lewat sdkmanager.
+  android = pkgs.androidenv.composeAndroidPackages {
+    platformVersions = [ "36" "latest" ];
+    buildToolsVersions = [ "35.0.0" "36.0.0" "latest" ];
+    includeNDK = true;
+    ndkVersions = [ "latest" ];
+    includeEmulator = false;
+    includeSystemImages = false;
+  };
+  androidHome = "${android.androidsdk}/libexec/android-sdk";
+
+  # .NET dari installer Microsoft di ~/.dotnet (bukan paket Nix), supaya
+  # `dotnet workload install` bisa menulis ke sana.
+  dotnetRoot = "${config.home.homeDirectory}/.dotnet";
+  # Library yang dicari .NET saat jalan dan tidak ada di nix-ld bawaan sistem.
+  dotnetLibs = lib.makeLibraryPath (with pkgs; [
+    icu
+    krb5
+    lttng-ust
+  ]);
+in
 {
+  home.sessionPath = [ dotnetRoot "${dotnetRoot}/tools" ];
+
+  home.sessionVariables = {
+    ANDROID_HOME = androidHome;
+    ANDROID_SDK_ROOT = androidHome;
+    ANDROID_NDK_HOME = "${androidHome}/ndk-bundle";
+    ANDROID_NDK_ROOT = "${androidHome}/ndk-bundle";
+    DOTNET_ROOT = dotnetRoot;
+    NIX_LD_LIBRARY_PATH = "${dotnetLibs}:/run/current-system/sw/share/nix-ld/lib";
+  };
+
   programs.git = {
     enable = true;
     settings.user = {
@@ -34,6 +68,8 @@
 
     # Tools terminal
     android-tools
+    (lib.setPrio 20 android.androidsdk) # adb/fastboot tetap dari android-tools (prioritas 10)
+    gradle_9
     htop
     ncdu
     file
