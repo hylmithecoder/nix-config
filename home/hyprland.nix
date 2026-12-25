@@ -30,6 +30,14 @@
     '';
   };
 
+  # Bawaannya blur hanya di atas alpha 0.79, sedangkan panel kanan memakai 0.6.
+  # Harus tetap di atas alpha bayangannya (0.3), supaya bayangan tidak ikut blur.
+  xdg.configFile."hypr/custom/rules.lua" = lib.mkForce {
+    text = ''
+      hl.layer_rule({ match = { namespace = "quickshell:sidebarRight" }, ignore_alpha = 0.45})
+    '';
+  };
+
   # Dialog password untuk pkexec. Service-nya menempel ke
   # graphical-session.target, yang tidak pernah aktif kalau Hyprland dijalankan
   # tanpa UWSM, jadi harus di-start sendiri.

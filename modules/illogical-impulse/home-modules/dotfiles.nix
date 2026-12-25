@@ -237,6 +237,11 @@ in
           $out/ii/modules/waffle/taskView/TaskViewWindow.qml \
           $out/ii/modules/waffle/taskView/TaskViewWorkspace.qml
 
+        # Panel kanan lebih tembus pandang; blur-nya diatur di home/hyprland.nix
+        sed -i 's/color: Appearance.colors.colLayer0$/color: Appearance.backgroundTransparency > 0 ? Qt.alpha(Appearance.colors.colLayer0Base, 0.6) : Appearance.colors.colLayer0/' \
+          $out/ii/modules/ii/sidebarRight/SidebarRightContent.qml
+        grep -q 'colLayer0Base, 0.6' $out/ii/modules/ii/sidebarRight/SidebarRightContent.qml
+
         # Claude Code (hanya baca) sebagai model di sidebar AI
         patch -d $out -p1 < ${../quickshell/claude-code.patch}
         cp ${../quickshell/ClaudeCodeStrategy.qml} $out/ii/services/ai/ClaudeCodeStrategy.qml
