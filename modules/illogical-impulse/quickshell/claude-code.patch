@@ -1,0 +1,56 @@
+--- a/ii/services/Ai.qml
++++ b/ii/services/Ai.qml
+@@ -23,6 +23,7 @@
+     property Component geminiApiStrategy: GeminiApiStrategy {}
+     property Component openaiApiStrategy: OpenAiApiStrategy {}
+     property Component mistralApiStrategy: MistralApiStrategy {}
++    property Component claudeCodeStrategy: ClaudeCodeStrategy {}
+     readonly property string interfaceRole: "interface"
+     readonly property string apiKeyEnvVarName: "API_KEY"
+ 
+@@ -233,6 +234,12 @@
+             ],
+             "search": [],
+             "none": [],
++        },
++        // Claude Code membawa tool sendiri, lihat ClaudeCodeStrategy.qml
++        "claude-code": {
++            "functions": [],
++            "search": [],
++            "none": [],
+         }
+     }
+     property list<var> availableTools: Object.keys(root.tools[models[currentModelId]?.api_format])
+@@ -294,6 +301,16 @@
+             "key_get_description": Translation.tr("**Instructions**: Log into Mistral account, go to Keys on the sidebar, click Create new key"),
+             "api_format": "mistral",
+         }),
++        "claude-code": aiModelComponent.createObject(this, {
++            "name": "Claude Code",
++            "icon": "spark-symbolic",
++            "description": "Online | Claude Code dengan login akunmu\nHanya baca: bisa membaca file dan mencari di web, tidak bisa mengubah apa pun",
++            "homepage": "https://claude.com/claude-code",
++            "endpoint": "claude -p",
++            "model": "sonnet",
++            "requires_key": false,
++            "api_format": "claude-code",
++        }),
+     }
+     property var modelList: Object.keys(root.models)
+     property var currentModelId: Persistent.states?.ai?.model || modelList[0]
+@@ -302,6 +319,7 @@
+         "openai": openaiApiStrategy.createObject(this),
+         "gemini": geminiApiStrategy.createObject(this),
+         "mistral": mistralApiStrategy.createObject(this),
++        "claude-code": claudeCodeStrategy.createObject(this),
+     }
+     property ApiStrategy currentApiStrategy: apiStrategies[models[currentModelId]?.api_format || "openai"]
+ 
+@@ -575,6 +593,7 @@
+ 
+     FileView {
+         id: requesterScriptFile
++        blockWrites: true // Tanpa ini bash bisa menjalankan script dari pesan sebelumnya
+     }
+ 
+     Process {

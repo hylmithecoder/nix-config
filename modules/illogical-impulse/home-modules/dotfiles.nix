@@ -196,6 +196,9 @@ in
         patch -d $out -p1 < ${../quickshell/laptop-health.patch}
         substitute ${../quickshell/LaptopHealth.qml} $out/ii/services/LaptopHealth.qml \
           --replace-fail '@laptopHealth@' '${lib.getExe customPkgs.laptop-health}'
+        # Claude Code (hanya baca) sebagai model di sidebar AI
+        patch -d $out -p1 < ${../quickshell/claude-code.patch}
+        cp ${../quickshell/ClaudeCodeStrategy.qml} $out/ii/services/ai/ClaudeCodeStrategy.qml
 
         patchShebangs $out
       '';
