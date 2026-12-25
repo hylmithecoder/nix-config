@@ -12,6 +12,27 @@ let
   # Custom packages
   customPkgs = import ../pkgs { inherit pkgs; };
   oneUIIconsPath = "${customPkgs.illogical-impulse-oneui4-icons}/share/icons";
+
+  # Hyprland 0.57.2 bisa memutus koneksi Wayland Quickshell kalau jendela yang
+  # sedang di-preview tertutup (quickshell-mirror/quickshell#1481). Quickshell
+  # lalu keluar dengan kode error, jadi dinyalakan lagi di sini. Kalau dihentikan
+  # dengan sengaja (kode 0 atau sinyal), dibiarkan mati.
+  ii-shell = pkgs.writeShellScriptBin "ii-shell" ''
+    restarts=0
+    while true; do
+      started=$SECONDS
+      qs -c "''${qsConfig:-ii}"
+      code=$?
+      if [ "$code" -eq 0 ] || [ "$code" -eq 129 ] || [ "$code" -eq 130 ] || [ "$code" -eq 137 ] || [ "$code" -eq 143 ]; then
+        exit 0
+      fi
+      if [ $((SECONDS - started)) -gt 60 ]; then restarts=0; fi
+      restarts=$((restarts + 1))
+      if [ "$restarts" -gt 5 ]; then exit "$code"; fi
+      sleep 1
+      hyprctl version >/dev/null 2>&1 || exit 0 # Hyprland sudah ditutup
+    done
+  '';
 in
 {
   options.programs.illogical-impulse.dotfiles = {
@@ -125,12 +146,16 @@ in
 
       # Symlink other hyprland LUA files and directories
       "hypr/hyprland/colors.lua".source = "${dotfilesSource}/dots/.config/hypr/hyprland/colors.lua";
-      "hypr/hyprland/execs.lua".source = "${dotfilesSource}/dots/.config/hypr/hyprland/execs.lua";
+      "hypr/hyprland/execs.lua".text = builtins.replaceStrings
+        [ "hl.exec_cmd(\"qs -c $qsConfig\")" ] [ "hl.exec_cmd(\"${lib.getExe ii-shell}\")" ]
+        (builtins.readFile "${dotfilesSource}/dots/.config/hypr/hyprland/execs.lua");
       # Hyprland membatasi render_power ke 1-4, upstream memakai 10
       "hypr/hyprland/general.lua".text = builtins.replaceStrings
         [ "render_power = 10" ] [ "render_power = 4" ]
         (builtins.readFile "${dotfilesSource}/dots/.config/hypr/hyprland/general.lua");
-      "hypr/hyprland/keybinds.lua".source = "${dotfilesSource}/dots/.config/hypr/hyprland/keybinds.lua";
+      "hypr/hyprland/keybinds.lua".text = builtins.replaceStrings
+        [ "quickshell; qs -c $qsConfig &" ] [ "quickshell; ${lib.getExe ii-shell} &" ]
+        (builtins.readFile "${dotfilesSource}/dots/.config/hypr/hyprland/keybinds.lua");
       "hypr/hyprland/rules.lua".source = "${dotfilesSource}/dots/.config/hypr/hyprland/rules.lua";
       "hypr/hyprland/variables.lua".source = "${dotfilesSource}/dots/.config/hypr/hyprland/variables.lua";
       "hypr/hyprland/scripts".source = "${dotfilesSource}/dots/.config/hypr/hyprland/scripts";
@@ -202,6 +227,16 @@ in
         patch -d $out -p1 < ${../quickshell/laptop-health.patch}
         substitute ${../quickshell/LaptopHealth.qml} $out/ii/services/LaptopHealth.qml \
           --replace-fail '@laptopHealth@' '${lib.getExe customPkgs.laptop-health}'
+
+        # Preview jendela diam, bukan live: tiap permintaan frame berisiko memutus
+        # koneksi di Hyprland 0.57.2. Bisa dihapus setelah Hyprland berikutnya rilis.
+        sed -i 's/live: true/live: false/' \
+          $out/ii/modules/ii/overview/OverviewWindow.qml \
+          $out/ii/modules/ii/dock/DockApps.qml \
+          $out/ii/modules/waffle/bar/tasks/WindowPreview.qml \
+          $out/ii/modules/waffle/taskView/TaskViewWindow.qml \
+          $out/ii/modules/waffle/taskView/TaskViewWorkspace.qml
+
         # Claude Code (hanya baca) sebagai model di sidebar AI
         patch -d $out -p1 < ${../quickshell/claude-code.patch}
         cp ${../quickshell/ClaudeCodeStrategy.qml} $out/ii/services/ai/ClaudeCodeStrategy.qml
