@@ -4,7 +4,7 @@ let
   # Versi dikunci oleh nixpkgs. SDK-nya read-only, jadi tambah versi platform,
   # build-tools, atau NDK di sini, bukan lewat sdkmanager.
   android = pkgs.androidenv.composeAndroidPackages {
-    platformVersions = [ "36" "latest" ];
+    platformVersions = [ "36" "37.0" "latest" ]; # 37.0 dipakai .NET Android
     buildToolsVersions = [ "35.0.0" "36.0.0" "latest" ];
     includeNDK = true;
     ndkVersions = [ "latest" ];
@@ -32,6 +32,9 @@ in
     ANDROID_NDK_HOME = "${androidHome}/ndk-bundle";
     ANDROID_NDK_ROOT = "${androidHome}/ndk-bundle";
     DOTNET_ROOT = dotnetRoot;
+    # .NET Android minta JDK 21+; `java` di PATH tetap 17. MSBuild membaca
+    # variabel ini sebagai properti.
+    JavaSdkDirectory = pkgs.jdk21.home;
     NIX_LD_LIBRARY_PATH = "${dotnetLibs}:/run/current-system/sw/share/nix-ld/lib";
   };
 

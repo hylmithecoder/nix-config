@@ -67,7 +67,7 @@ File baru harus di-`git add` dulu supaya terlihat oleh flake.
 | `home/gtk.nix` | Tema GTK, mode gelap/terang, ikon folder (warna ikut wallpaper) |
 | `home/zed.nix` | Zed: extension dan settings |
 | `home/apps.nix` | Discord Phoenix, Steam, OnlyOffice, Chrome, OBS, aplikasi default |
-| `home/dev.nix` | Git, bahasa pemrograman, Android SDK/NDK, path .NET, tools terminal |
+| `home/dev.nix` | Git, bahasa pemrograman, Android SDK/NDK, JDK 21, path .NET, tools terminal |
 | `system/laptop.nix` | Modul NixOS: sesi Hyprland, audio, driver 32-bit Steam, Docker, fcitx5 |
 | `modules/illogical-impulse/` | Salinan `illogical-flake` beserta perbaikan lokal |
 | `config/` | Isi awal config Quickshell dan hypridle, config herdr, CSS GTK |
